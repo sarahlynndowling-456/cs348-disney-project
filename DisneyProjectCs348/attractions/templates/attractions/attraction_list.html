@@ -1,0 +1,84 @@
+{%if not lane %}<meta http-equiv="refresh" content="20">{% endif %}
+<h1>Lightning Lanes</h1>
+
+<form method="post">
+  {% csrf_token %}
+  {% if lane %}
+    <input type="hidden" name="action" value="update">
+    <input type="hidden" name="lane_id" value="{{ lane.id }}">
+  {% else %}
+    <input type="hidden" name="action" value="add">
+  {% endif %}
+
+  <select name="attraction">
+    {% for a in attractions %}
+      <option value="{{ a.id }}" {% if lane and a.id == lane.attraction_id %}selected{% endif %}>{{ a.name }}</option>
+    {% endfor %}
+  </select>
+  <input type="date" name="date" {% if lane %}value="{{ lane.date_field|date:'Y-m-d' }}"{% endif %}>
+  <input type="time" name="time" {% if lane %}value="{{ lane.time_field|time:'H:i' }}"{% endif %}>
+  <button>{% if lane %}Save{% else %}Add{% endif %}</button>
+  {% if lane %}<a href="{% url 'home' %}">Cancel</a>{% endif %}
+</form>
+
+<table border="1">
+  <tr><th>Date</th><th>Time</th><th>Attraction</th><th>Park</th><th>Land</th><th>Type</th></tr>
+  {% for row in lane_rows %}
+    <tr>
+      <td>{{ row.1 }}</td><td>{{ row.2 }}</td><td>{{ row.3 }}</td><td>{{ row.4 }}</td><td>{{ row.5 }}</td><td>{{ row.6 }}</td>
+      <td><a href="?{{ filter_query }}&edit={{ row.0 }}">Edit</a></td>
+      <td>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="lane_id" value="{{ row.0 }}">
+          <button>Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+</table>
+
+<h1>Disney World Attractions</h1>
+
+<form>
+  <select name="park">
+    <option value="">All parks</option>
+    {% for p in parks %}
+      <option value="{{ p.id }}" {% if p.id == park_id %}selected{% endif %}>{{ p.name }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="land">
+    <option value="">All lands</option>
+    {% for l in lands %}
+      <option value="{{ l.id }}" {% if l.id == land_id %}selected{% endif %}>{{ l.name }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="type">
+    <option value="">All types</option>
+    {% for t in types %}
+      <option value="{{ t.id }}" {% if t.id == type_id %}selected{% endif %}>{{ t.description }}</option>
+    {% endfor %}
+  </select>
+
+  <select name="descriptor">
+    <option value="">All styles</option>
+    {% for d in descriptors %}
+      <option value="{{ d.id }}" {% if d.id == descriptor_id %}selected{% endif %}>{{ d.description }}</option>
+    {% endfor %}
+  </select>
+
+  <input type="number" name="height" value="{{ height|default_if_none:'' }}" placeholder="Height in inches">
+  <button>Filter</button>
+</form>
+
+
+<table border="1">
+  <tr><th>Attraction</th><th>Park</th><th>Land</th><th>Type</th><th>Style</th><th>Min height</th></tr>
+  {% for row in attraction_rows %}
+    <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+  {% endfor %}
+</table>
+
